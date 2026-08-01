@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minha Consultoria · Rafaela Ladvig</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --musgo:#3D5A3E;--musgo2:#4e7050;
+  --terra:#C4673A;
+  --creme:#F9F5F0;--creme2:#EFE9E1;
+  --marrom:#2C1810;--marrom2:#5a3d2b;
+  --cinza:#8a8a8a;--cinza2:#b0a99e;
+  --branco:#ffffff;--danger:#cc4444;--r:8px;
+}
+html,body{height:100%;font-family:'Poppins',sans-serif;background:var(--creme);color:var(--marrom)}
+body{overflow-y:auto}
+
+/* LOGIN */
+#tela-login{position:fixed;inset:0;background:var(--musgo);display:flex;align-items:center;justify-content:center;padding:1.5rem;z-index:100}
+#tela-login.oculto{display:none}
+.login-card{background:var(--branco);border-radius:16px;padding:2.5rem 2rem;width:100%;max-width:360px;box-shadow:0 24px 60px rgba(44,24,16,.25);text-align:center}
+.login-logo{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--musgo);margin-bottom:.2rem}
+.login-sub{font-size:.75rem;color:var(--cinza);margin-bottom:1.8rem}
+.campo{margin-bottom:.9rem;text-align:left}
+.campo label{display:block;font-size:.7rem;font-weight:600;color:var(--marrom2);margin-bottom:.3rem;text-transform:uppercase;letter-spacing:.06em}
+.campo input{width:100%;border:1.5px solid var(--creme2);border-radius:var(--r);padding:.7rem .9rem;font-family:'Poppins',sans-serif;font-size:.9rem;color:var(--marrom);outline:none;transition:border-color .2s}
+.campo input:focus{border-color:var(--terra)}
+.btn-login{width:100%;padding:.85rem;background:var(--musgo);color:#fff;border:none;border-radius:var(--r);font-family:'Poppins',sans-serif;font-size:.88rem;font-weight:500;cursor:pointer}
+.btn-login:disabled{opacity:.55}
+.msg-erro{font-size:.75rem;color:var(--danger);min-height:1.2em;margin-bottom:.5rem;text-align:left}
+
+/* SHELL */
+#shell{display:none}
+#shell.visivel{display:block;min-height:100vh}
+.topbar{background:var(--musgo);padding:.8rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
+.topbar-nome{font-family:'Cormorant Garamond',serif;font-size:1rem;color:rgba(249,245,240,.9)}
+.btn-sair{font-size:.72rem;color:rgba(249,245,240,.55);background:none;border:none;cursor:pointer;padding:3px 8px;border-radius:4px}
+
+/* CONTEÚDO */
+.main{max-width:700px;margin:0 auto;padding:1.5rem 1.5rem 4rem}
+.cliente-header{margin-bottom:1.5rem}
+.cliente-ola{font-family:'Cormorant Garamond',serif;font-size:clamp(1.4rem,4vw,1.9rem);font-weight:300;color:var(--marrom);margin-bottom:.2rem}
+.cliente-ola em{font-style:italic;color:var(--musgo)}
+.cliente-sub{font-size:.78rem;color:var(--cinza)}
+
+/* Progresso de fases */
+.fases-progress{display:flex;gap:4px;margin-bottom:1.5rem}
+.fase-step{flex:1;padding:.6rem .5rem;border-radius:8px;text-align:center;font-size:.72rem;font-weight:600;border:1.5px solid var(--creme2);color:var(--cinza2);background:var(--branco)}
+.fase-step.ativa{border-color:var(--musgo);background:var(--musgo);color:#fff}
+.fase-step.concluida{border-color:var(--musgo);color:var(--musgo);background:var(--creme)}
+
+/* Tabs */
+.fase-tabs{display:flex;gap:4px;margin-bottom:1rem;flex-wrap:wrap}
+.fase-tab{padding:.45rem 1rem;border-radius:20px;border:1.5px solid var(--creme2);background:none;font-family:'Poppins',sans-serif;font-size:.78rem;cursor:pointer;color:var(--cinza2);transition:all .2s}
+.fase-tab.ativo{background:var(--musgo);color:#fff;border-color:var(--musgo)}
+
+/* Blocos */
+.bloco{background:var(--branco);border:1.5px solid var(--creme2);border-radius:10px;padding:1rem;margin-bottom:.7rem}
+.bloco-tipo{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem;display:flex;align-items:center;gap:.4rem}
+.bloco-tipo.anotacao{color:var(--terra)}
+.bloco-tipo.pergunta{color:#3a4a8a}
+.bloco-tipo.tarefa{color:var(--musgo)}
+.bloco-conteudo{font-size:.85rem;color:var(--marrom);line-height:1.6;white-space:pre-wrap}
+.bloco-resposta-wrap{margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--creme2)}
+.bloco-resposta-label{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--cinza);margin-bottom:.5rem}
+textarea.resp-input{width:100%;border:1.5px solid var(--creme2);border-radius:6px;padding:.6rem .8rem;font-family:'Poppins',sans-serif;font-size:.83rem;color:var(--marrom);outline:none;resize:vertical;min-height:70px;transition:border-color .2s}
+textarea.resp-input:focus{border-color:var(--musgo)}
+.resp-texto{font-size:.83rem;color:var(--marrom2);font-style:italic;line-height:1.6}
+.btn-resp{padding:.5rem 1rem;background:var(--musgo);color:#fff;border:none;border-radius:6px;font-family:'Poppins',sans-serif;font-size:.78rem;cursor:pointer;margin-top:.5rem}
+.btn-resp:hover{background:var(--musgo2)}
+.tarefa-row{display:flex;align-items:flex-start;gap:.7rem}
+.tarefa-check{width:22px;height:22px;border-radius:5px;border:2px solid var(--creme2);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;margin-top:1px}
+.tarefa-check.feito{background:var(--musgo);border-color:var(--musgo);color:#fff}
+.tarefa-texto{font-size:.85rem;color:var(--marrom);line-height:1.5}
+.tarefa-texto.feito{text-decoration:line-through;opacity:.6}
+.vazio{text-align:center;padding:3rem;color:var(--cinza);font-size:.83rem}
+.loader{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="tela-login">
+  <div class="login-card">
+    <p class="login-logo">Consultoria Rafaela Ladvig</p>
+    <p class="login-sub">Acesse sua área exclusiva</p>
+    <div class="campo"><label>E-mail</label><input type="email" id="l-email" placeholder="seu@email.com" autocomplete="username"></div>
+    <div class="campo"><label>Senha</label><input type="password" id="l-senha" placeholder="••••••••" autocomplete="current-password"></div>
+    <p class="msg-erro" id="l-erro"></p>
+    <button class="btn-login" id="l-btn" onclick="fazerLogin()">Entrar</button>
+  </div>
+</div>
+
+<!-- SHELL -->
+<div id="shell">
+  <div class="topbar">
+    <span class="topbar-nome">Minha Consultoria</span>
+    <button class="btn-sair" onclick="fazerLogout()">Sair</button>
+  </div>
+  <div class="main">
+    <div class="cliente-header">
+      <h2 class="cliente-ola">Olá, <em id="cli-ola-nome">—</em> 👋</h2>
+      <p class="cliente-sub">Acompanhe aqui o andamento da sua consultoria financeira.</p>
+    </div>
+
+    <!-- Progresso -->
+    <div class="fases-progress" id="fases-progress"></div>
+
+    <!-- Tabs de fase -->
+    <div class="fase-tabs">
+      <button class="fase-tab ativo" id="ctab-diagnostico" onclick="clienteTab('diagnostico')">Diagnóstico</button>
+      <button class="fase-tab" id="ctab-planejamento" onclick="clienteTab('planejamento')">Planejamento</button>
+      <button class="fase-tab" id="ctab-crescimento" onclick="clienteTab('crescimento')">Crescimento</button>
+    </div>
+
+    <!-- Blocos -->
+    <div id="cli-blocos">
+      <div class="vazio">Carregando...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SB='https://ceqvwrzyqjpxvekapqto.supabase.co';
+const SBKEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNlcXZ3cnp5cWpweHZla2FwcXRvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDU1MDUsImV4cCI6MjA5NzgyMTUwNX0.IJZlL7UT07KHHDRMpkkMShWIVQfQgcbZjSxWtpF3VvU';
+let TOKEN=null;
+let _cliente=null;
+let _blocos=[];
+let _faseAtual='diagnostico';
+
+function hdr(ex){return{'Content-Type':'application/json','apikey':SBKEY,'Authorization':'Bearer '+(TOKEN||SBKEY),...(ex||{})}}
+async function sbGet(t,q){const r=await fetch(`${SB}/rest/v1/${t}?${q||''}`,{headers:hdr()});if(!r.ok)throw new Error(await r.text());return r.json();}
+async function sbPatch(t,q,b){const r=await fetch(`${SB}/rest/v1/${t}?${q}`,{method:'PATCH',headers:hdr({'Prefer':'return=minimal'}),body:JSON.stringify(b)});if(!r.ok)throw new Error(await r.text());}
+
+async function fazerLogin(){
+  const email=document.getElementById('l-email').value.trim();
+  const senha=document.getElementById('l-senha').value;
+  const err=document.getElementById('l-erro');
+  const btn=document.getElementById('l-btn');
+  err.textContent='';
+  if(!email||!senha){err.textContent='Preencha e-mail e senha.';return;}
+  btn.disabled=true;btn.innerHTML='<span class="loader"></span>';
+  try{
+    const r=await fetch(`${SB}/auth/v1/token?grant_type=password`,{method:'POST',headers:{'Content-Type':'application/json','apikey':SBKEY},body:JSON.stringify({email,password:senha})});
+    const d=await r.json();
+    if(!r.ok||!d.access_token)throw new Error(d.error_description||'E-mail ou senha incorretos');
+    TOKEN=d.access_token;
+    await iniciar(d.user||{email});
+  }catch(e){err.textContent=e.message;}
+  btn.disabled=false;btn.textContent='Entrar';
+}
+
+async function iniciar(user){
+  try{
+    const rows=await sbGet('consultoria_clientes','select=*&limit=1');
+    if(!rows[0])throw new Error('Nenhuma ficha encontrada para este login.');
+    _cliente=rows[0];
+    document.getElementById('cli-ola-nome').textContent=_cliente.nome.split(' ')[0];
+    document.getElementById('tela-login').classList.add('oculto');
+    document.getElementById('shell').classList.add('visivel');
+    renderProgress();
+    await carregarBlocos();
+    clienteTab(_cliente.fase_atual||'diagnostico');
+  }catch(e){
+    document.getElementById('l-erro').textContent=e.message;
+    TOKEN=null;
+  }
+}
+
+function fazerLogout(){TOKEN=null;_cliente=null;_blocos=[];document.getElementById('shell').classList.remove('visivel');document.getElementById('tela-login').classList.remove('oculto');}
+
+function renderProgress(){
+  const faseAtual=_cliente.fase_atual||'diagnostico';
+  const ordem=['diagnostico','planejamento','crescimento'];
+  const idx=ordem.indexOf(faseAtual);
+  const nomes={diagnostico:'Diagnóstico',planejamento:'Planejamento',crescimento:'Crescimento'};
+  document.getElementById('fases-progress').innerHTML=ordem.map((f,i)=>`
+    <div class="fase-step ${i<idx?'concluida':i===idx?'ativa':''}">
+      ${i<idx?'✓ ':''} ${nomes[f]}
+    </div>`).join('');
+}
+
+async function carregarBlocos(){
+  try{_blocos=await sbGet('consultoria_blocos',`cliente_id=eq.${_cliente.id}&order=ordem.asc,created_at.asc`);}
+  catch(e){console.error(e);_blocos=[];}
+  renderBlocos();
+}
+
+function clienteTab(fase){
+  _faseAtual=fase;
+  ['diagnostico','planejamento','crescimento'].forEach(f=>{
+    document.getElementById('ctab-'+f).classList.toggle('ativo',f===fase);
+  });
+  renderBlocos();
+}
+
+function renderBlocos(){
+  const el=document.getElementById('cli-blocos');
+  const doFase=_blocos.filter(b=>b.fase===_faseAtual);
+  if(!doFase.length){el.innerHTML='<div class="vazio">Nenhum conteúdo nesta fase ainda.</div>';return;}
+  el.innerHTML=doFase.map(b=>{
+    if(b.tipo==='tarefa'){
+      return `<div class="bloco">
+        <div class="bloco-tipo tarefa"><i class="ti ti-checkbox"></i> Tarefa</div>
+        <div class="tarefa-row">
+          <div class="tarefa-check ${b.concluido?'feito':''}" onclick="toggleTarefaCli('${b.id}')">
+            ${b.concluido?'<i class="ti ti-check" style="font-size:.75rem"></i>':''}
+          </div>
+          <div class="tarefa-texto ${b.concluido?'feito':''}">${b.conteudo}</div>
+        </div>
+      </div>`;
+    }
+    if(b.tipo==='pergunta'){
+      return `<div class="bloco">
+        <div class="bloco-tipo pergunta"><i class="ti ti-help"></i> Pergunta para você</div>
+        <div class="bloco-conteudo" style="margin-bottom:.7rem">${b.conteudo}</div>
+        <div class="bloco-resposta-wrap">
+          <div class="bloco-resposta-label">Sua resposta</div>
+          ${b.resposta
+            ?`<div class="resp-texto">"${b.resposta}"</div>
+              <button class="btn-resp" style="margin-top:.5rem;background:var(--cinza2);font-size:.72rem" onclick="editarResposta('${b.id}','${b.resposta.replace(/'/g,"\\'")}')">Editar resposta</button>`
+            :`<textarea class="resp-input" id="resp-${b.id}" placeholder="Digite sua resposta aqui..."></textarea>
+              <button class="btn-resp" onclick="salvarResposta('${b.id}')">Enviar resposta</button>`
+          }
+        </div>
+      </div>`;
+    }
+    return `<div class="bloco">
+      <div class="bloco-tipo anotacao"><i class="ti ti-notes"></i> Da Rafaela</div>
+      <div class="bloco-conteudo">${b.conteudo}</div>
+    </div>`;
+  }).join('');
+}
+
+async function toggleTarefaCli(id){
+  const b=_blocos.find(x=>x.id===id);if(!b)return;
+  b.concluido=!b.concluido;renderBlocos();
+  try{await sbPatch('consultoria_blocos',`id=eq.${id}`,{concluido:b.concluido,updated_at:new Date().toISOString()});}
+  catch(e){b.concluido=!b.concluido;renderBlocos();}
+}
+
+async function salvarResposta(id){
+  const ta=document.getElementById('resp-'+id);
+  if(!ta)return;
+  const resposta=ta.value.trim();
+  if(!resposta){alert('Escreva sua resposta antes de enviar.');return;}
+  try{
+    await sbPatch('consultoria_blocos',`id=eq.${id}`,{resposta,updated_at:new Date().toISOString()});
+    const b=_blocos.find(x=>x.id===id);if(b)b.resposta=resposta;
+    renderBlocos();
+  }catch(e){alert('Erro ao salvar: '+e.message);}
+}
+
+function editarResposta(id,respostaAtual){
+  const b=_blocos.find(x=>x.id===id);if(!b)return;
+  b.resposta=null;renderBlocos();
+  setTimeout(()=>{
+    const ta=document.getElementById('resp-'+id);
+    if(ta){ta.value=respostaAtual;ta.focus();}
+  },50);
+}
+
+document.getElementById('l-senha').addEventListener('keydown',e=>{if(e.key==='Enter')fazerLogin();});
+document.getElementById('l-email').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('l-senha').focus();});
+</script>
+</body>
+</html>

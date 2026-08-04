@@ -81,9 +81,29 @@ textarea.resp-input:focus{border-color:var(--musgo)}
 .vazio{text-align:center;padding:3rem;color:var(--cinza);font-size:.83rem}
 .loader{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .6s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+
+/* Tela troca de senha */
+#tela-trocar{position:fixed;inset:0;background:var(--musgo);display:none;align-items:center;justify-content:center;padding:1.5rem;z-index:200}
+#tela-trocar.vis{display:flex}
+.trocar-card{background:#fff;border-radius:16px;padding:2.5rem 2rem;width:100%;max-width:360px;text-align:center;box-shadow:0 24px 60px rgba(44,24,16,.25)}
+.trocar-titulo{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--musgo);margin-bottom:.3rem}
+.trocar-sub{font-size:.78rem;color:var(--cinza);margin-bottom:1.5rem;line-height:1.5}
+
 </style>
 </head>
 <body>
+
+<!-- TROCAR SENHA -->
+<div id="tela-trocar">
+  <div class="trocar-card">
+    <p class="trocar-titulo">Crie sua senha</p>
+    <p class="trocar-sub">Esta é sua primeira entrada. Por segurança, crie uma senha pessoal para acessar sua consultoria.</p>
+    <div class="campo"><label>Nova senha</label><input type="password" id="nova-senha" placeholder="Mínimo 6 caracteres" autocomplete="new-password"></div>
+    <div class="campo"><label>Confirmar senha</label><input type="password" id="conf-senha" placeholder="Repita a senha" autocomplete="new-password"></div>
+    <p class="msg-erro" id="trocar-erro"></p>
+    <button class="btn-login" id="trocar-btn" onclick="trocarSenha()">Salvar minha senha</button>
+  </div>
+</div>
 
 <!-- LOGIN -->
 <div id="tela-login">
@@ -163,6 +183,12 @@ async function iniciar(user){
     _cliente=rows[0];
     document.getElementById('cli-ola-nome').textContent=_cliente.nome.split(' ')[0];
     document.getElementById('tela-login').classList.add('oculto');
+    // Verificar se precisa trocar senha (primeiro acesso)
+    const precisaTrocar = user.user_metadata?.precisa_trocar_senha === true;
+    if(precisaTrocar){
+      document.getElementById('tela-trocar').classList.add('vis');
+      return;
+    }
     document.getElementById('shell').classList.add('visivel');
     renderProgress();
     await carregarBlocos();
@@ -171,6 +197,32 @@ async function iniciar(user){
     document.getElementById('l-erro').textContent=e.message;
     TOKEN=null;
   }
+}
+
+async function trocarSenha(){
+  const nova=document.getElementById('nova-senha').value;
+  const conf=document.getElementById('conf-senha').value;
+  const erro=document.getElementById('trocar-erro');
+  const btn=document.getElementById('trocar-btn');
+  erro.textContent='';
+  if(!nova||nova.length<6){erro.textContent='Senha deve ter ao menos 6 caracteres.';return;}
+  if(nova!==conf){erro.textContent='As senhas não coincidem.';return;}
+  btn.disabled=true;btn.textContent='Salvando...';
+  try{
+    const r=await fetch(`${SB}/auth/v1/user`,{
+      method:'PUT',
+      headers:{'Content-Type':'application/json','apikey':SBKEY,'Authorization':'Bearer '+TOKEN},
+      body:JSON.stringify({password:nova,data:{precisa_trocar_senha:false,tipo:'cliente'}})
+    });
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.msg||d.error_description||'Erro ao salvar senha');
+    document.getElementById('tela-trocar').classList.remove('vis');
+    document.getElementById('shell').classList.add('visivel');
+    renderProgress();
+    await carregarBlocos();
+    clienteTab(_cliente.fase_atual||'diagnostico');
+  }catch(e){erro.textContent=e.message||'Erro ao salvar.';}
+  btn.disabled=false;btn.textContent='Salvar minha senha';
 }
 
 function fazerLogout(){TOKEN=null;_cliente=null;_blocos=[];document.getElementById('shell').classList.remove('visivel');document.getElementById('tela-login').classList.remove('oculto');}

@@ -89,6 +89,24 @@ textarea.resp-input:focus{border-color:var(--musgo)}
 .trocar-titulo{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--musgo);margin-bottom:.3rem}
 .trocar-sub{font-size:.78rem;color:var(--cinza);margin-bottom:1.5rem;line-height:1.5}
 
+
+/* Contrato */
+#tela-contrato{position:fixed;inset:0;background:rgba(44,24,16,.7);backdrop-filter:blur(4px);z-index:150;display:none;align-items:center;justify-content:center;padding:1rem;overflow-y:auto}
+#tela-contrato.vis{display:flex}
+.contrato-box{background:#fff;border-radius:14px;width:100%;max-width:680px;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(44,24,16,.3);margin:auto}
+.contrato-header{padding:1.5rem 1.5rem 0;border-bottom:1px solid var(--creme2);flex-shrink:0}
+.contrato-titulo{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--musgo);margin-bottom:.3rem}
+.contrato-sub{font-size:.75rem;color:var(--cinza);margin-bottom:1rem}
+.contrato-body{padding:1.5rem;overflow-y:auto;flex:1;font-size:.82rem;color:var(--marrom);line-height:1.8}
+.contrato-body h3{font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--musgo);margin:1.2rem 0 .4rem}
+.contrato-body p{margin-bottom:.7rem}
+.contrato-body strong{font-weight:600}
+.contrato-footer{padding:1.2rem 1.5rem;border-top:1px solid var(--creme2);flex-shrink:0;background:#fff;border-radius:0 0 14px 14px}
+.aceite-check{display:flex;align-items:flex-start;gap:.7rem;margin-bottom:1rem;font-size:.82rem;color:var(--marrom);cursor:pointer;line-height:1.5}
+.aceite-check input{margin-top:3px;flex-shrink:0;width:16px;height:16px;cursor:pointer}
+.btn-assinar{width:100%;padding:.85rem;background:var(--musgo);color:#fff;border:none;border-radius:8px;font-family:'Poppins',sans-serif;font-size:.88rem;font-weight:500;cursor:pointer}
+.btn-assinar:disabled{opacity:.45;cursor:default}
+
 </style>
 </head>
 <body>
@@ -102,6 +120,26 @@ textarea.resp-input:focus{border-color:var(--musgo)}
     <div class="campo"><label>Confirmar senha</label><input type="password" id="conf-senha" placeholder="Repita a senha" autocomplete="new-password"></div>
     <p class="msg-erro" id="trocar-erro"></p>
     <button class="btn-login" id="trocar-btn" onclick="trocarSenha()">Salvar minha senha</button>
+  </div>
+</div>
+
+<!-- CONTRATO -->
+<div id="tela-contrato">
+  <div class="contrato-box">
+    <div class="contrato-header">
+      <div class="contrato-titulo">Contrato de Prestação de Serviços</div>
+      <div class="contrato-sub">Leia com atenção antes de assinar</div>
+    </div>
+    <div class="contrato-body" id="contrato-texto"></div>
+    <div class="contrato-footer">
+      <label class="aceite-check">
+        <input type="checkbox" id="aceite-check" onchange="document.getElementById('btn-assinar').disabled=!this.checked">
+        Li e concordo com todos os termos do Contrato de Prestação de Serviços de Consultoria Financeira acima.
+      </label>
+      <button class="btn-assinar" id="btn-assinar" disabled onclick="assinarContrato()">
+        ✍️ Assinar e aceitar contrato
+      </button>
+    </div>
   </div>
 </div>
 
@@ -183,19 +221,91 @@ async function iniciar(user){
     _cliente=rows[0];
     document.getElementById('cli-ola-nome').textContent=_cliente.nome.split(' ')[0];
     document.getElementById('tela-login').classList.add('oculto');
-    // Verificar se precisa trocar senha (primeiro acesso)
+    // 1) Trocar senha primeiro acesso
     const precisaTrocar = user.user_metadata?.precisa_trocar_senha === true;
     if(precisaTrocar){
       document.getElementById('tela-trocar').classList.add('vis');
       return;
     }
-    document.getElementById('shell').classList.add('visivel');
-    renderProgress();
-    await carregarBlocos();
-    clienteTab(_cliente.fase_atual||'diagnostico');
+    // 2) Mostrar contrato se ainda não assinou
+    if(!_cliente.contrato_aceito){
+      gerarTextoContrato();
+      document.getElementById('tela-contrato').classList.add('vis');
+      return;
+    }
+    // 3) Entrar normalmente
+    entrarNoSistema();
   }catch(e){
     document.getElementById('l-erro').textContent=e.message;
     TOKEN=null;
+  }
+}
+
+function entrarNoSistema(){
+  document.getElementById('shell').classList.add('visivel');
+  renderProgress();
+  carregarBlocos();
+  clienteTab(_cliente.fase_atual||'diagnostico');
+}
+
+function gerarTextoContrato(){
+  const c = _cliente;
+  const hoje = new Date();
+  const fmtData = d => d ? new Date(d+'T12:00:00').toLocaleDateString('pt-BR') : '____/____/______';
+  const calcFim = () => {
+    if(!c.data_inicio) return '____/____/______';
+    const d = new Date(c.data_inicio+'T12:00:00');
+    d.setMonth(d.getMonth()+(c.duracao_meses||6));
+    return d.toLocaleDateString('pt-BR');
+  };
+  document.getElementById('contrato-texto').innerHTML = `
+    <h3>CONTRATADA</h3>
+    <p>Rafaela de Oliveira Ladvig, consultora financeira, <strong>eurafaela.financas@gmail.com</strong>, Maracaju/MS.</p>
+    <h3>CONTRATANTE</h3>
+    <p><strong>Nome:</strong> ${c.nome}<br>
+    <strong>CPF:</strong> ${c.cpf||'—'}<br>
+    <strong>Endereço:</strong> ${c.endereco||'—'}<br>
+    <strong>E-mail:</strong> ${c.email}<br>
+    <strong>WhatsApp:</strong> ${c.whatsapp||'—'}</p>
+    <h3>CLÁUSULA 1 – DO OBJETO</h3>
+    <p>Prestação de serviços de consultoria financeira personalizada com foco em organização financeira, análise de resultados, planejamento, precificação, lucratividade, fluxo de caixa e crescimento sustentável, utilizando metodologia própria da CONTRATADA.</p>
+    <h3>CLÁUSULA 2 – DA METODOLOGIA</h3>
+    <p>A consultoria será desenvolvida nas etapas: <strong>Diagnóstico → Planejamento → Crescimento</strong>, adaptadas à realidade do negócio da CONTRATANTE.</p>
+    <h3>CLÁUSULA 3 – DA DURAÇÃO</h3>
+    <p>Duração de <strong>${c.duracao_meses||6} meses</strong>, com início em <strong>${fmtData(c.data_inicio)}</strong> e término em <strong>${calcFim()}</strong>.</p>
+    <h3>CLÁUSULA 4 – DOS SERVIÇOS INCLUSOS</h3>
+    <p>6 encontros individuais · Diagnóstico financeiro · Plano de ação personalizado · Acompanhamento da evolução · Análise de indicadores · Orientações sobre organização, precificação, fluxo de caixa e margem de lucro · Definição de metas · Suporte via WhatsApp em horário comercial.</p>
+    <h3>CLÁUSULA 5 – DOS HONORÁRIOS</h3>
+    <p>Valor total: <strong>${c.valor_contrato||'a combinar'}</strong>. Em caso de atraso: multa de 2%, juros de 1% ao mês.</p>
+    <h3>CLÁUSULA 6 – DAS OBRIGAÇÕES DA CONTRATANTE</h3>
+    <p>A CONTRATANTE compromete-se a fornecer informações verdadeiras, manter o sistema atualizado, realizar as atividades propostas e comparecer aos encontros agendados. Os resultados dependem da participação ativa e cumprimento das atividades.</p>
+    <h3>CLÁUSULA 7 – DA RESCISÃO</h3>
+    <p>Rescisão por iniciativa da CONTRATANTE: valores já prestados permanecem devidos. Rescisão antecipada imotivada: multa de 20% do saldo restante.</p>
+    <h3>CLÁUSULA 8 – DO SIGILO</h3>
+    <p>Todas as informações compartilhadas durante a consultoria são confidenciais e não poderão ser divulgadas sem autorização.</p>
+    <h3>CLÁUSULA 9 – DA LIMITAÇÃO DE RESPONSABILIDADE</h3>
+    <p>A CONTRATADA não garante resultados financeiros específicos, pois estes dependem da execução das orientações e de fatores externos.</p>
+    <h3>CLÁUSULA 10 – DO FORO</h3>
+    <p>Foro: Comarca de Maracaju/MS.</p>
+    <p style="margin-top:1.5rem;font-size:.75rem;color:var(--cinza)">Ao clicar em "Assinar e aceitar", a CONTRATANTE declara ter lido e concordado com todos os termos acima. Este aceite digital tem validade jurídica conforme Lei 14.063/2020.</p>
+  `;
+}
+
+async function assinarContrato(){
+  const btn = document.getElementById('btn-assinar');
+  btn.disabled=true; btn.textContent='Registrando assinatura...';
+  try{
+    await sbPatch('consultoria_clientes','id=eq.'+_cliente.id,{
+      contrato_aceito:true,
+      contrato_aceito_em:new Date().toISOString()
+    });
+    _cliente.contrato_aceito=true;
+    document.getElementById('tela-contrato').classList.remove('vis');
+    entrarNoSistema();
+  }catch(e){
+    btn.disabled=false;
+    btn.textContent='✍️ Assinar e aceitar contrato';
+    alert('Erro ao registrar: '+e.message);
   }
 }
 
@@ -217,10 +327,13 @@ async function trocarSenha(){
     const d=await r.json();
     if(!r.ok)throw new Error(d.msg||d.error_description||'Erro ao salvar senha');
     document.getElementById('tela-trocar').classList.remove('vis');
-    document.getElementById('shell').classList.add('visivel');
-    renderProgress();
-    await carregarBlocos();
-    clienteTab(_cliente.fase_atual||'diagnostico');
+    // Verificar se tem contrato pendente
+    if(!_cliente.contrato_aceito){
+      gerarTextoContrato();
+      document.getElementById('tela-contrato').classList.add('vis');
+    } else {
+      entrarNoSistema();
+    }
   }catch(e){erro.textContent=e.message||'Erro ao salvar.';}
   btn.disabled=false;btn.textContent='Salvar minha senha';
 }
